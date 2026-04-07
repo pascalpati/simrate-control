@@ -17,7 +17,11 @@
     <!-- Time Display -->
     <div class="time-panel">
       <div class="time-row">
-        <span class="time-label">Local:</span>
+        <span class="time-label">Local (You):</span>
+        <span id="user-time" class="time-value">--:--:--</span>
+      </div>
+      <div class="time-row" id="sim-time-row">
+        <span class="time-label">Local (Sim):</span>
         <span id="local-time" class="time-value">--:--:--</span>
       </div>
       <div class="time-row">
@@ -35,8 +39,6 @@
 
       <!-- Rate Buttons -->
       <div class="simrate-buttons">
-        <button class="rate-btn" data-rate="0.25">¼x</button>
-        <button class="rate-btn" data-rate="0.5">½x</button>
         <button class="rate-btn active" data-rate="1">1x</button>
         <button class="rate-btn" data-rate="2">2x</button>
         <button class="rate-btn" data-rate="4">4x</button>

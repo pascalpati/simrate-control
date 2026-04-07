@@ -30,9 +30,12 @@ const EVENT_SIM_RATE_DECR = 2;
 function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 400,
-    height: 350,
-    resizable: false,
+    height: 480,
+    minWidth: 300,
+    minHeight: 350,
+    resizable: true,
     frame: true,
+    useContentSize: true,  // Size refers to content, not window frame
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -43,6 +46,21 @@ function createMainWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
   mainWindow.setMenuBarVisibility(false);
+
+  // Auto-resize to fit content after load
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.executeJavaScript(`
+      JSON.stringify({
+        width: document.body.scrollWidth,
+        height: document.body.scrollHeight
+      })
+    `).then(result => {
+      const size = JSON.parse(result);
+      const width = Math.max(size.width + 40, 400);   // Add padding, min 400
+      const height = Math.max(size.height + 40, 350); // Add padding, min 350
+      mainWindow.setContentSize(width, height);
+    }).catch(() => {});
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -68,9 +86,8 @@ function createOverlayWindow() {
     focusable: false,
     hasShadow: false,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: true,
+      contextIsolation: false
     }
   });
 
@@ -140,8 +157,14 @@ function updateOverlay() {
 
 function broadcastUpdate() {
   const data = { ...simData, connected: isConnected };
-  mainWindow?.webContents.send('sim-data-update', data);
-  overlayWindow?.webContents.send('sim-data-update', data);
+
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('sim-data-update', data);
+  }
+
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    overlayWindow.webContents.send('sim-data-update', data);
+  }
 }
 
 // SimConnect connection
@@ -175,20 +198,37 @@ async function connectSimConnect() {
     // Handle sim data updates
     handle.on('simObjectData', (data) => {
       if (data.requestID === REQUEST_ID) {
-        const newSimRate = data.data.readFloat64();
-        const localSeconds = data.data.readFloat64();
-        const zuluSeconds = data.data.readFloat64();
+        try {
+          // node-simconnect v4 uses RawBuffer with readFloat64() method
+          const rawBuffer = data.data;
+          const newSimRate = rawBuffer.readFloat64();
+          const localSeconds = rawBuffer.readFloat64();
+          const zuluSeconds = rawBuffer.readFloat64();
 
-        // Only update if sim rate changed
-        if (Math.abs(newSimRate - simData.simRate) > 0.01) {
+          // Check if anything changed
+          const rateChanged = Math.abs(newSimRate - simData.simRate) > 0.001;
+          const newLocalTime = formatTime(localSeconds);
+          const newZuluTime = formatTime(zuluSeconds);
+          const timeChanged = newLocalTime !== simData.localTime || newZuluTime !== simData.zuluTime;
+
+          // Update sim data
           simData.simRate = newSimRate;
-          updateOverlay();
+          simData.localTime = newLocalTime;
+          simData.zuluTime = newZuluTime;
+
+          // Log and update only when sim rate changes
+          if (rateChanged) {
+            console.log('[SimConnect] Sim rate:', newSimRate);
+            updateOverlay();
+          }
+
+          // Broadcast on any change (rate or time)
+          if (rateChanged || timeChanged) {
+            broadcastUpdate();
+          }
+        } catch (err) {
+          console.error('[SimConnect] Error reading data:', err);
         }
-
-        simData.localTime = formatTime(localSeconds);
-        simData.zuluTime = formatTime(zuluSeconds);
-
-        broadcastUpdate();
       }
     });
 
@@ -297,11 +337,8 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  app.quit();
-});
-
-app.on('before-quit', () => {
   if (simConnectHandle) {
     simConnectHandle.close();
   }
+  app.quit();
 });

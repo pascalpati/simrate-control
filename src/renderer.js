@@ -1,12 +1,25 @@
 // DOM elements
 const statusDot = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
+const userTime = document.getElementById('user-time');
 const localTime = document.getElementById('local-time');
+const simTimeRow = document.getElementById('sim-time-row');
 const zuluTime = document.getElementById('zulu-time');
 const simrateValue = document.getElementById('simrate-value');
 const overlayToggle = document.getElementById('overlay-toggle');
 const overlayHint = document.getElementById('overlay-hint');
 const rateButtons = document.querySelectorAll('.rate-btn');
+
+// Update user's local time every second
+function updateUserTime() {
+  const now = new Date();
+  const hours = now.getHours().toString().padStart(2, '0');
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+  const seconds = now.getSeconds().toString().padStart(2, '0');
+  userTime.textContent = `${hours}:${minutes}:${seconds}`;
+}
+setInterval(updateUserTime, 1000);
+updateUserTime();
 
 // Format sim rate for display
 function formatSimRate(rate) {
@@ -30,9 +43,16 @@ function updateUI(data) {
     statusText.textContent = 'Connecting to MSFS...';
   }
 
-  // Time
-  localTime.textContent = data.localTime || '--:--:--';
-  zuluTime.textContent = data.zuluTime || '--:--:--';
+  // Sim Time - only show if in flight (valid time data)
+  const hasSimTime = data.localTime && data.localTime !== '00:00:00' && data.connected;
+  if (hasSimTime) {
+    simTimeRow.style.display = 'flex';
+    localTime.textContent = data.localTime;
+    zuluTime.textContent = data.zuluTime || '--:--:--';
+  } else {
+    simTimeRow.style.display = 'none';
+    zuluTime.textContent = '--:--:--';
+  }
 
   // Sim rate
   simrateValue.textContent = formatSimRate(data.simRate || 1);

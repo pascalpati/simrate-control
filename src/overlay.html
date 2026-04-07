@@ -2,7 +2,6 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
   <title>SimRate Overlay</title>
   <style>
     * {
@@ -44,6 +43,7 @@
   </div>
 
   <script>
+    const { ipcRenderer } = require('electron');
     const simrateElement = document.getElementById('simrate');
 
     function formatSimRate(rate) {
@@ -54,8 +54,8 @@
       }
     }
 
-    // Listen for updates from main process
-    window.simConnect.onSimDataUpdate((data) => {
+    // Listen for updates from main process (event-driven)
+    ipcRenderer.on('sim-data-update', (event, data) => {
       simrateElement.textContent = formatSimRate(data.simRate || 1);
     });
   </script>

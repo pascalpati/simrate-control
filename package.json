@@ -21,23 +21,24 @@
     "appId": "com.flightsim.simrate-control",
     "productName": "SimRate Control",
     "copyright": "Copyright © 2024 FlightSim Playground",
+    "forceCodeSigning": false,
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "dir",
           "arch": ["x64"]
         }
       ],
-      "icon": "assets/icon.ico"
+      "sign": false,
+      "signAndEditExecutable": false,
+      "signDlls": false
     },
     "files": [
       "main.js",
       "preload.js",
       "src/**/*",
-      "assets/**/*",
-      "node_modules/**/*"
+      "assets/**/*"
     ],
-    "extraResources": [],
     "asar": true
   }
 }
