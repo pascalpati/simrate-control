@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.flightsim.simrate-control",
+  "productName": "SimRate Control",
+  "copyright": "Copyright © 2024 FlightSim Playground",
+  "directories": {
+    "output": "dist"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "assets/icon.ico",
+    "artifactName": "SimRateControl-${version}-win.${ext}"
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "src/**/*",
+    "assets/**/*"
+  ],
+  "extraMetadata": {
+    "main": "main.js"
+  }
+}

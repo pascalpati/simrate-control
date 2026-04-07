@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>SimRate Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Connection Status -->
+    <div id="status" class="status disconnected">
+      <span id="status-dot">●</span>
+      <span id="status-text">Connecting to MSFS...</span>
+    </div>
+
+    <!-- Time Display -->
+    <div class="time-panel">
+      <div class="time-row">
+        <span class="time-label">Local:</span>
+        <span id="local-time" class="time-value">--:--:--</span>
+      </div>
+      <div class="time-row">
+        <span class="time-label">Zulu:</span>
+        <span id="zulu-time" class="time-value">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- Sim Rate Display -->
+    <div class="simrate-panel">
+      <div class="simrate-current">
+        <span class="simrate-label">Sim Rate:</span>
+        <span id="simrate-value" class="simrate-value">1x</span>
+      </div>
+
+      <!-- Rate Buttons -->
+      <div class="simrate-buttons">
+        <button class="rate-btn" data-rate="0.25">¼x</button>
+        <button class="rate-btn" data-rate="0.5">½x</button>
+        <button class="rate-btn active" data-rate="1">1x</button>
+        <button class="rate-btn" data-rate="2">2x</button>
+        <button class="rate-btn" data-rate="4">4x</button>
+        <button class="rate-btn" data-rate="8">8x</button>
+        <button class="rate-btn" data-rate="16">16x</button>
+      </div>
+    </div>
+
+    <!-- Overlay Toggle -->
+    <div class="overlay-panel">
+      <button id="overlay-toggle" class="overlay-btn on">
+        Overlay: ON
+      </button>
+      <div id="overlay-hint" class="overlay-hint">
+        Press to disable the overlay
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

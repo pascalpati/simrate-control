@@ -1,0 +1,43 @@
+{
+  "name": "simrate-control",
+  "version": "1.0.0",
+  "description": "Simulation Rate Control for MSFS 2024 - Display and control sim rate with an always-on-top overlay",
+  "main": "main.js",
+  "author": "FlightSim Playground",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "node-simconnect": "^4.0.0"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.flightsim.simrate-control",
+    "productName": "SimRate Control",
+    "copyright": "Copyright © 2024 FlightSim Playground",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [],
+    "asar": true
+  }
+}
