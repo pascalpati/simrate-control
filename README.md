@@ -26,7 +26,7 @@ A standalone desktop application for controlling simulation rate in Microsoft Fl
 
 ### Main Window
 - View local and zulu time
-- Click rate buttons (¼x, ½x, 1x, 2x, 4x, 8x, 16x) to change sim rate
+- Click rate buttons (1x, 2x, 4x, 8x, 16x) to change sim rate
 - Toggle the overlay on/off
 
 ### Overlay
